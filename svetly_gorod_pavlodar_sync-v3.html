@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Светлый Город Павлодар — ОСИ (полная версия с мобильной синхронизацией)</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f2f6fa;color:#22303c}
+header{background:#1d4d3b;color:#fff;padding:14px 20px;position:sticky;top:0;z-index:5}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px}
+nav{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.sec{display:none}
+h1{font-size:24px;margin-bottom:10px}
+h2{font-size:20px;margin-bottom:10px}
+h3{font-size:16px;margin:0 0 8px}
+.panel{background:#fff;border:1px solid #d7e2ec;border-radius:10px;padding:16px;margin:14px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid #9db4c6;background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font-size:13px}
+.chip-on{background:#1d4d3b;color:#fff;border-color:#1d4d3b}
+.btn{border:1px solid #1d4d3b;background:#fff;color:#1d4d3b;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-green{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+.btn-outline{background:#fff;color:#1d4d3b}
+.btn-danger{border-color:#c0392b;color:#c0392b;background:#fff}
+.btn-sm{padding:4px 10px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th,td{border:1px solid #d7e2ec;padding:6px 8px;text-align:left}
+th{background:#eef4fb}
+.note{font-size:13px;color:#5b7ea6;margin:8px 0}
+.syscard{background:#fff;border:1px solid #d7e2ec;border-radius:10px;padding:12px 14px;margin:8px 0}
+.sys-t{font-weight:600;margin-bottom:4px}
+.warn{background:#fff6e0;border:1px solid #e6c35c;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px}
+#m3d-view{height:520px;background:#dfeaf5;border:1px solid #d7e2ec;border-radius:10px;overflow:hidden}
+.m3d-panel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.m3d-panel label{font-size:13px;display:flex;gap:5px;align-items:center}
+input[type=text],input[type=number],select,input[type=file]{padding:6px 8px;border:1px solid #b9c9d6;border-radius:6px;font-size:13px;max-width:100%}
+.cardf{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:center;max-width:560px}
+.cardf label{font-size:13px;color:#5b7ea6}
+#viewer{position:fixed;inset:0;background:rgba(20,30,40,.78);display:none;z-index:50}
+.vbar{background:#1d4d3b;color:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center}
+.vbar .ttl{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vbody{background:#fff;margin:16px auto;max-width:900px;height:calc(100% - 84px);border-radius:10px;overflow:auto}
+#vbody img,#vbody iframe{width:100%;height:100%;border:0}
+#vbody pre{padding:16px;white-space:pre-wrap}
+.err{color:#c0392b;font-weight:600;padding:16px}
+.docrow{display:flex;gap:8px;align-items:center;border-bottom:1px solid #e4edf4;padding:6px 0;font-size:13px;flex-wrap:wrap}
+.docrow .nm{flex:1;min-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:700px){#m3d-view{height:360px}}
+.photogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.photocard{background:#fff;border:1px solid #d5e0ec;border-radius:10px;overflow:hidden}
+.ph-wrap{position:relative}
+.ph-wrap img{width:100%;height:130px;object-fit:cover;display:block}
+.ph-body{padding:8px}
+.ph-nm{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sevbadge{display:inline-block;font-size:11px;border-radius:10px;padding:2px 8px;margin:2px 6px 2px 0;background:#fff6e0;border:1px solid #e6c35c;color:#7a5b12}
+.ph-addr{background:#fff;border:1px solid #d7e2ec;border-radius:10px;padding:14px;margin:14px 0}
+.ph-addr-head{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:6px}
+.ph-addr-ic{width:34px;height:34px;border-radius:8px;background:#eef4fb;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 34px}
+.ph-addr-ttl{display:flex;flex-direction:column;flex:1;min-width:200px}
+.ph-addr-ttl b{font-size:16px}
+.ph-cnt{white-space:nowrap}
+.pres-live{display:flex;align-items:center;gap:8px;font-size:14px;color:#2e7d32;font-weight:600;margin:2px 0 12px}
+.pres-dot{width:10px;height:10px;border-radius:50%;background:#37b24d;animation:presp 2s infinite}
+@keyframes presp{0%{box-shadow:0 0 0 0 rgba(55,178,77,.45)}70%{box-shadow:0 0 0 9px rgba(55,178,77,0)}100%{box-shadow:0 0 0 0 rgba(55,178,77,0)}}
+.pres-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.pres-card{border:1px solid #d7e2ec;border-radius:12px;background:#fff;padding:12px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pres-mname{font-size:15px;font-weight:700;color:#24303a;text-align:center}
+.pres-needle{transform-origin:100px 112px;transition:transform 1.4s ease}
+.pres-badge{font-size:13px;font-weight:700;padding:3px 12px;border-radius:20px}
+.pres-ok{background:#e5f3e6;color:#2e7d32}
+.pres-low{background:#fdf1dd;color:#b26a00}
+.pres-high{background:#fbe3e0;color:#c62828}
+.pres-range{font-size:12.5px;color:#69757f}
+.pres-spark{width:100%;height:36px}
+.pres-spark polyline{fill:none;stroke-width:2}
+.bj-status{padding:9px 12px;border-radius:8px;border:1px solid #d7e2ec;background:#eef4fb;font-size:13px;margin:10px 0}
+.bj-ok{background:#eaf7ee;border-color:#bfe3c8;color:#1d6b34}
+.bj-warn{background:#fdf3e3;border-color:#ecd9a8;color:#8a5a00}
+.bj-err{background:#fdeaea;border-color:#f2c1c1;color:#a11}
+.bj-badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:12px;color:#fff;white-space:nowrap}
+.bj-num{display:inline-block;padding:4px 10px;border-radius:8px;background:#fff;border:1px solid #d7e2ec;font-size:13px}
+.bj-num b{font-size:16px}
+#mob-modal{position:fixed;inset:0;background:rgba(15,28,42,.72);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+#mob-modal.open{display:flex}
+.mob-card{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.mob-qr{display:flex;justify-content:center;padding:14px;background:#f2fbf5;border:1px solid #bfe3c8;border-radius:10px;margin:12px 0}
+.mob-steps{font-size:13px;color:#22303c;background:#f7fafc;border:1px solid #d7e2ec;border-radius:8px;padding:10px 12px;margin-top:10px}
+.mob-steps p{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <div class="brand">Светлый Город · Павлодар · ОСИ</div>
+    <button class="btn btn-sm btn-green" onclick="openMobModal()">📱 Мобильное приложение</button>
+  </div>
+  <nav>
+    <button class="btn btn-sm btn-outline nav-btn" data-sec="main" onclick="showSec('main')">Главная</button>
+    <button class="btn btn-sm btn-outline nav-btn" data-sec="mh" onclick="showSec('mh')">Мой Дом</button>
+    <button class="btn btn-sm btn-outline nav-btn" data-sec="nsu" onclick="showSec('nsu')">НСУ и ОСИ</button>
+    <button class="btn btn-sm btn-outline nav-btn" data-sec="m3d" onclick="showSec('m3d')">3D-модель (все дома)</button>
+    <button class="btn btn-sm btn-outline nav-btn" data-sec="photo" onclick="showSec('photo')">Фотографии домов</button>
+    <button class="btn btn-sm btn-outline nav-btn" data-sec="sm" onclick="showSec('sm')">Смета и тариф</button>
+    <button class="btn btn-sm btn-outline nav-btn" data-sec="barjok" onclick="showSec('barjok')">BARJOK (онлайн)</button>
+  </nav>
+</header>
+
+<main>
+<section id="sec-main" class="sec">
+  <h1>Объединение собственников «Светлый Город»</h1>
+  <p>Техническое состояние домов, архив технической документации (НСУ и ОСИ), 3D-модели 30 домов и офиса с инженерными системами и расчёт тарифа на содержание. Панель управления председателя ОСИ и жителей.</p>
+  <div class="m3d-panel">
+    <button class="btn btn-green" onclick="showSec('mh')">Открыть «Мой Дом»</button>
+    <button class="btn" onclick="showSec('m3d')">Посмотреть 3D-модели</button>
+    <button class="btn" onclick="showSec('nsu')">Архив НСУ и ОСИ</button>
+    <button class="btn" onclick="openMobModal()">📱 QR-код для телефона</button>
+  </div>
+  <div class="panel">
+    <h3>Дома объединения (31 объект)</h3>
+    <table>
+      <thead><tr><th>Адрес</th><th>Материал</th><th>Этажей</th><th>Подъездов</th><th>Год</th><th>Квартир</th><th>Тариф, тг/м²</th></tr></thead>
+      <tbody id="home-body"></tbody>
+    </table>
+    <div class="note">Пометка «(расч.)» — число квартир рассчитано по планировке (подъезды × квартир на площадке × этажи); уточняется по паспорту дома.</div>
+  </div>
+</section>
+
+<section id="sec-mh" class="sec">
+  <h2>Мой Дом — техническое состояние</h2>
+  <p>Выберите дом — все данные раздела переключатся на него:</p>
+  <div class="chips" id="mh-chips"></div>
+  <div class="m3d-panel">
+    <button class="btn btn-sm btn-green role-btn" data-role="chair" onclick="mhRole(this,'chair')">Председатель ОСИ</button>
+    <button class="btn btn-sm btn-outline role-btn" data-role="res" onclick="mhRole(this,'res')">Житель</button>
+    <button class="btn btn-sm btn-danger" onclick="mhClearDef()">Снять отметки дефектов</button>
+  </div>
+  <div id="mh-sys"></div>
+  <div class="panel">
+    <h3>План 1-го этажа и дефекты</h3>
+    <div id="mh-plan"></div>
+    <div class="note" id="mh-note"></div>
+  </div>
+  <div class="panel">
+    <h3>История работ по дому</h3>
+    <table><thead><tr><th>Дата</th><th>Система</th><th>Событие</th><th>Исполнитель</th></tr></thead>
+    <tbody id="mh-works"></tbody></table>
+    <div class="note">Экспорт в PDF — для роли «Председатель ОСИ».</div>
+    <button class="btn" onclick="mhWorksPdf()">История работ — в PDF</button>
+  </div>
+</section>
+
+<section id="sec-nsu" class="sec">
+  <h2>НСУ и ОСИ — архив документов и карточка дома</h2>
+  <p>Архив ведётся отдельно по каждому дому (хранится в IndexedDB браузера):</p>
+  <div class="chips" id="nsu-chips"></div>
+  <div id="nsu-quota" class="note"></div>
+  <div class="panel">
+    <h3>Загрузка документов</h3>
+    <div class="m3d-panel">
+      <label>Категория <select id="nsu-cat">
+        <option>Паспорт дома</option><option>Проект / чертежи</option><option>Дефектные ведомости</option><option>Акты работ</option><option>Фото / схемы</option><option>Прочее</option>
+      </select></label>
+      <input type="file" id="nsu-file" multiple>
+      <button class="btn btn-green" onclick="nsuUpload()">Загрузить</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Библиотека документов</h3>
+    <div class="m3d-panel">
+      <label>Фильтр по типу: <select id="nsu-filter" onchange="nsuList()">
+        <option>Все типы</option><option>Паспорт дома</option><option>Проект / чертежи</option><option>Дефектные ведомости</option><option>Акты работ</option><option>Фото / схемы</option><option>Прочее</option>
+      </select></label>
+      <button class="btn btn-sm" onclick="nsuList()">Обновить</button>
+    </div>
+    <div id="nsu-list"></div>
+  </div>
+  <div class="panel">
+    <h3>Карточка дома</h3>
+    <div class="cardf">
+      <label>Адрес</label><input type="text" id="card-addr">
+      <label>Район / РП</label><input type="text" id="card-dist">
+      <label>Год постройки</label><input type="text" id="card-year">
+      <label>Материал стен</label><input type="text" id="card-mat">
+      <label>Этажей</label><input type="text" id="card-floors">
+      <label>Подъездов</label><input type="text" id="card-pods">
+      <label>Квартир</label><input type="text" id="card-flats">
+      <label>Габарит (м)</label><input type="text" id="card-gab">
+    </div>
+    <div class="m3d-panel">
+      <button class="btn btn-green" onclick="nsuCardSave()">Сохранить карточку</button>
+      <button class="btn" onclick="nsuCardReset()">Вернуть паспортные данные</button>
+      <button class="btn" onclick="nsuCardPdf()">Сохранить карточку дома в PDF</button>
+      <span class="note" id="card-status"></span>
+    </div>
+  </div>
+</section>
+
+<section id="sec-m3d" class="sec">
+  <h2>3D-модель (все 30 домов и офис)</h2>
+  <div class="chips" id="m3d-chips"></div>
+  <div id="m3d-info" class="note"></div>
+  <div id="m3d-view"></div>
+  <div class="note">🖱️ ЛКМ — вращение · Колесо — масштаб · ПКМ / два пальца — сдвиг</div>
+  <div class="m3d-panel">
+    <span class="note" style="margin:0">Освещение:</span>
+    <button class="btn btn-sm btn-green" data-l="norm" onclick="m3dLight(this,'norm')">Штатное</button>
+    <button class="btn btn-sm btn-outline" data-l="duty" onclick="m3dLight(this,'duty')">Дежурное 20%</button>
+    <button class="btn btn-sm btn-outline" data-l="emer" onclick="m3dLight(this,'emer')">Аварийное</button>
+    <button class="btn btn-sm btn-outline" data-l="night" onclick="m3dLight(this,'night')">Ночь с двором</button>
+  </div>
+  <div class="m3d-panel">
+    <label><input type="checkbox" id="m3d-xray" onchange="m3dUpd()"> Прозрачный фасад</label>
+    <label><input type="checkbox" id="m3d-net-elec" onchange="m3dUpd()" checked> Электроснабжение</label>
+    <label><input type="checkbox" id="m3d-net-heat" onchange="m3dUpd()" checked> Отопление</label>
+    <label><input type="checkbox" id="m3d-net-water" onchange="m3dUpd()" checked> Водопровод</label>
+    <label><input type="checkbox" id="m3d-net-sewer" onchange="m3dUpd()" checked> Канализация</label>
+    <label><input type="checkbox" id="m3d-base" onchange="m3dUpd()"> Оборудование подвала</label>
+  </div>
+  <div class="chips" id="m3d-floors"></div>
+  <div id="m3d-note" class="note"></div>
+  <div class="panel pres-panel">
+    <h3>Онлайн-датчики давления · <span id="pres-addr"></span></h3>
+    <div class="pres-live"><span class="pres-dot"></span>Онлайн · обновлено <span id="pres-time">&mdash;</span> · шаг 2 с</div>
+    <div id="pres-grid" class="pres-grid"></div>
+    <div class="note">Единицы — кгс/см² (манометры узлов учёта). Демо-режим телеметрии без внешних сервисов.</div>
+  </div>
+</section>
+
+<section id="sec-photo" class="sec">
+  <h2>Фотографии домов — синхронизация с мобильным приложением</h2>
+  <p>Все фотографии, сделанные в мобильном приложении <b>svetly_gorod_photo_app.html</b>, автоматически сохраняются в общую базу браузера (IndexedDB <code>nsu-os → photos</code>) и отображаются в папке нужного адреса.</p>
+  <div class="m3d-panel">
+    <button class="btn btn-green" onclick="phLoadAll()">🔄 Обновить фото</button>
+    <button class="btn" onclick="openMobModal()">📱 Открыть на телефоне</button>
+  </div>
+  <div id="ph-blocks"></div>
+</section>
+
+<section id="sec-sm" class="sec">
+  <h2>Смета работ и расчёт тарифа на содержание</h2>
+  <div class="panel">
+    <h3>Расчёт тарифа на содержание жилья (ОСИ)</h3>
+    <div class="cardf" style="max-width:600px">
+      <label>Выберите дом</label>
+      <select id="tar-house" onchange="tarCalc()"></select>
+      <label>Общая площадь дома, м²</label>
+      <input type="number" id="tar-area" value="3200" min="100" oninput="tarCalc()">
+      <label>Текущий тариф, тг/м²</label>
+      <input type="number" id="tar-rate" value="95" min="1" oninput="tarCalc()">
+      <label>Целевой сбор на кап. ремонт, тг/м²</label>
+      <input type="number" id="tar-cap" value="0" min="0" oninput="tarCalc()">
+    </div>
+    <div id="tar-result" class="warn" style="margin-top:12px"></div>
+  </div>
+  <div class="panel">
+    <h3>Смета работ и материалов</h3>
+    <table>
+      <thead><tr><th>Работа / материал</th><th>Кол-во</th><th>Цена, тг</th><th>Сумма, тг</th><th></th></tr></thead>
+      <tbody id="sm-body"></tbody>
+    </table>
+    <div id="sm-total" class="note" style="font-size:15px;margin-top:10px">Итого: 0 тг</div>
+    <div class="m3d-panel">
+      <button class="btn btn-green" onclick="smAdd()">Добавить строку</button>
+      <button class="btn btn-danger" onclick="clearSmeta()">Очистить смету</button>
+    </div>
+  </div>
+</section>
+
+<section id="sec-barjok" class="sec">
+  <h2>BARJOK · отключения онлайн, Павлодар</h2>
+  <p class="note">Живые данные сервиса BARJOK (barjok.kz) по Павлодару: холодная и горячая вода, электричество, отопление. Обновление каждые 5 минут.</p>
+  <div class="bj-status" id="bj-status">Подключение к BARJOK…</div>
+  <div class="m3d-panel" style="gap:10px">
+    <button class="btn btn-green" onclick="bjRefresh()">Обновить сейчас</button>
+    <span class="note" style="margin:0">Источник: <a href="https://barjok.kz/pavlodar/" target="_blank" rel="noopener">barjok.kz/pavlodar</a></span>
+  </div>
+  <div class="m3d-panel">
+    <div class="ttl" style="font-weight:700">Сводка по городу</div>
+    <div id="bj-counters" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"></div>
+  </div>
+  <div class="m3d-panel" style="display:block">
+    <div class="ttl" style="font-weight:700;margin-bottom:6px">Все отключения по г. Павлодар (включая сторонние адреса)</div>
+    <table><thead><tr><th>Услуга</th><th>Улица</th><th>Дома</th><th>Начало</th></tr></thead>
+    <tbody id="bj-city-body"></tbody></table>
+  </div>
+  <div class="m3d-panel" style="display:block">
+    <div class="ttl" style="font-weight:700;margin-bottom:6px">Статус наших 31 объектов (реестр «Светлый Город»)</div>
+    <table><thead><tr><th>Адрес</th><th>Статус</th><th>Подробность</th></tr></thead>
+    <tbody id="bj-ours-body"></tbody></table>
+  </div>
+</section>
+</main>
+
+<div id="mob-modal" onclick="if(event.target===this)closeMobModal()">
+  <div class="mob-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>📱 Мобильное приложение для фотофиксации</h3>
+      <button class="btn btn-sm" onclick="closeMobModal()">✕</button>
+    </div>
+    <p class="note">Наведите камеру телефона на QR-код или отправьте ссылку. Все фото автоматически появятся в папке нужного дома.</p>
+    <div class="mob-qr" id="mob-qr"></div>
+    <label style="font-size:13px;font-weight:600;color:#4a6b8a">Ссылка на мобильное приложение</label>
+    <div class="m3d-panel" style="margin-top:4px">
+      <input type="text" id="mob-url" style="flex:1;min-width:200px" oninput="updateMobQR()">
+    </div>
+    <div class="m3d-panel">
+      <button class="btn btn-green btn-sm" onclick="copyMobUrl()">📋 Скопировать ссылку</button>
+      <a class="btn btn-sm" id="mob-open-link" href="svetly_gorod_photo_app.html" target="_blank" rel="noopener">↗ Открыть в новой вкладке</a>
+    </div>
+    <div class="mob-steps">
+      <p><b>iPhone (Safari):</b> «Поделиться» → «На экран „Домой“».</p>
+      <p><b>Android (Chrome):</b> меню «⋮» → «Добавить на главный экран».</p>
+    </div>
+  </div>
+</div>
+
+<div id="viewer">
+  <div class="vbar">
+    <button class="btn btn-sm" onclick="vwNav(-1)">‹</button>
+    <button class="btn btn-sm" onclick="vwNav(1)">›</button>
+    <span class="ttl" id="vtitle"></span>
+    <button class="btn btn-sm" onclick="vwClose()">Закрыть</button>
+  </div>
+  <div id="vbody"></div>
+</div>
+
+<script>
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+var HOUSES=[
+{id:'aim11',addr:'ул. Айманова, 11',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:4,year:1966,flats:93,flCalc:false,facade:44,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. Сети — АО «ПРЭК», сбыт — ТОО «Павлодарэнергосбыт».',heat:'ЦО от ТЭЦ-1/2/3, оператор — ТОО «Павлодарские тепловые сети». ГВС — закрытая схема.',water:'В1, К1 — ТОО «Павлодар-Водоканал». Аварийная: 787-500.'},works:[]},
+{id:'ast6',addr:'ул. Астана, 6',dist:'РП «Светлый город», Химгородки',mat:'панель',matColor:0x8fb8d8,floors:5,pods:4,year:1968,flats:90,flCalc:false,facade:44,tech:true,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. Сети — АО «ПРЭК», сбыт — ТОО «Павлодарэнергосбыт».',heat:'ЦО от ТЭЦ-1/2/3, оператор — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал». Аварийная: 787-500.'},works:[]},
+{id:'duz18',addr:'ул. Генерала Дюсенова, 18',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:8,year:1966,flats:119,flCalc:false,facade:80,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'duz18_1',addr:'ул. Генерала Дюсенова, 18/1',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:4,year:1966,flats:77,flCalc:false,facade:44,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'duz18_2',addr:'ул. Генерала Дюсенова, 18/2',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:2,year:1966,flats:40,flCalc:false,facade:24,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'duz18_3',addr:'ул. Генерала Дюсенова, 18/3',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:10,pods:2,year:1972,flats:57,flCalc:false,facade:26,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'duz20',addr:'ул. Генерала Дюсенова, 20',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:3,year:1966,flats:54,flCalc:false,facade:34,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'baj131',addr:'ул. Исы Байзакова, 131/1',dist:'РП «Светлый город», Центр',mat:'кирпич',matColor:0x9b4a38,floors:9,pods:3,year:2021,flats:132,flCalc:false,facade:40,tech:false,rate:120,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'baj133',addr:'ул. Исы Байзакова, 133',dist:'РП «Светлый город», Центр',mat:'кирпич',matColor:0x9b4a38,floors:9,pods:5,year:2019,flats:225,flCalc:false,facade:50,tech:false,rate:120,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'ler53',addr:'ул. Лермонтова, 53',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:2,year:1966,flats:64,flCalc:false,facade:24,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'nab1',addr:'ул. Набережная, 1',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:12,pods:3,year:1978,flats:162,flCalc:false,facade:40,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'nab3',addr:'ул. Набережная, 3',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:12,pods:3,year:1978,flats:162,flCalc:false,facade:40,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'nab3_2',addr:'ул. Набережная, 3/2',dist:'РП «Светлый город», Центр',mat:'кирпич',matColor:0x9b4a38,floors:9,pods:1,year:2015,flats:32,flCalc:false,facade:16,tech:false,rate:120,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'nab5',addr:'ул. Набережная, 5',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:12,pods:5,year:1978,flats:186,flCalc:false,facade:60,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'nab7',addr:'ул. Набережная, 7',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:12,pods:5,year:1978,flats:216,flCalc:false,facade:60,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'nab9',addr:'ул. Набережная, 9',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:12,pods:5,year:1978,flats:215,flCalc:false,facade:60,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'nab11',addr:'ул. Набережная, 11',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:12,pods:4,year:1978,flats:152,flCalc:false,facade:48,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'olz19',addr:'ул. Олжабай батыра, 19',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:6,year:1965,flats:90,flCalc:false,facade:60,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'olz21',addr:'ул. Олжабай батыра, 21',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:8,year:1965,flats:119,flCalc:false,facade:80,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'sat30',addr:'ул. Сатпаева, 30',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:4,year:1966,flats:80,flCalc:false,facade:44,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'sat32',addr:'ул. Сатпаева, 32',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:3,year:1966,flats:60,flCalc:false,facade:34,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'sat38',addr:'ул. Сатпаева, 38',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:3,year:1966,flats:60,flCalc:false,facade:34,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'tol8',addr:'ул. Толстого, 8',dist:'РП «Светлый город», Центр',mat:'кирпич',matColor:0x9b4a38,floors:4,pods:2,year:1957,flats:36,flCalc:false,facade:24,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'tor36',addr:'ул. Торайгырова, 36',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:9,pods:4,year:1976,flats:160,flCalc:false,facade:48,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'tor42',addr:'ул. Торайгырова, 42',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:6,year:1966,flats:90,flCalc:false,facade:60,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'tor44',addr:'ул. Торайгырова, 44',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:6,year:1966,flats:119,flCalc:false,facade:60,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'tor59_1',addr:'ул. Торайгырова, 59-1',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:4,year:1966,flats:53,flCalc:false,facade:44,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'tor59_2',addr:'ул. Торайгырова, 59-2',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:4,year:1966,flats:54,flCalc:false,facade:44,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'tor59_3',addr:'ул. Торайгырова, 59-3',dist:'РП «Светлый город», Центр',mat:'панель',matColor:0x8fb8d8,floors:5,pods:4,year:1966,flats:51,flCalc:false,facade:44,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'office',addr:'Офис (ул. Астана, 7/1)',dist:'Офис ОСИ «Светлый город»',mat:'кирпич',matColor:0x9b4a38,floors:2,pods:1,year:1990,flats:'офис',flCalc:false,facade:18,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]},
+{id:'tor6',addr:'ул. Торайгырова, 6',dist:'РП «Светлый город», мкр. Химгородки',mat:'кирпич',matColor:0x9b4a38,floors:10,pods:17,year:1976,flats:680,flCalc:true,facade:170,tech:false,rate:95,defectPod:0,defect:'',sys:{elec:'ВРУ, МОП-щиты. АО «ПРЭК».',heat:'ЦО — ТОО «Павлодарские тепловые сети».',water:'В1, К1 — ТОО «Павлодар-Водоканал».'},works:[]}
+];
+function findHouse(id){for(var i=0;i<HOUSES.length;i++)if(HOUSES[i].id===id)return HOUSES[i];return HOUSES[0]}
+function flatsTxt(h){return h.flats+(h.flCalc?' (расч.)':'')}
+
+/* ---------- Навигация ---------- */
+function showSec(id){
+ document.querySelectorAll('.sec').forEach(function(s){s.style.display='none'});
+ var el=$('sec-'+id);if(el)el.style.display='block';
+ document.querySelectorAll('.nav-btn').forEach(function(b){
+  b.className='btn btn-sm nav-btn '+(b.getAttribute('data-sec')===id?'btn-green':'btn-outline');
+ });
+ if(id==='m3d'){if(!M3D.inited)m3dInit();else m3dResize();}
+ if(id==='photo')phLoadAll();
+ if(id==='barjok')bjMaybeRefresh();
+}
+function chips(cid,cur,fn){
+ var c=$(cid);c.innerHTML='';
+ HOUSES.forEach(function(h){
+  var b=document.createElement('button');
+  b.className='chip'+(h.id===cur?' chip-on':'');
+  b.textContent=h.addr;
+  b.onclick=function(){fn(h.id)};
+  c.appendChild(b);
+ });
+}
+
+/* ---------- Главная ---------- */
+function homeTable(){
+ var t='';
+ HOUSES.forEach(function(h){
+  t+='<tr><td>'+esc(h.addr)+'</td><td>'+esc(h.mat)+'</td><td>'+h.floors+'</td><td>'+h.pods+'</td><td>'+h.year+'</td><td>'+flatsTxt(h)+'</td><td>'+h.rate+'</td></tr>';
+ });
+ $('home-body').innerHTML=t;
+}
+
+/* ---------- Мой Дом ---------- */
+var mhCur=HOUSES[0].id,mhChair=true,mhState={};
+function mhDefects(h){if(!mhState[h.id])mhState[h.id]=(h.defectPod!=null)?[h.defectPod]:[];return mhState[h.id]}
+function mhHouse(id){mhCur=id;mhChips();mhSys();mhPlan();mhWorks()}
+function mhChips(){chips('mh-chips',mhCur,mhHouse)}
+function mhRole(btn,r){
+ mhChair=(r==='chair');
+ btn.parentElement.querySelectorAll('.role-btn').forEach(function(b){
+  b.className='btn btn-sm role-btn '+(b.getAttribute('data-role')===r?'btn-green':'btn-outline');
+ });
+}
+function mhSys(){
+ var h=findHouse(mhCur);
+ var items=[['Электроснабжение','⚡',h.sys.elec],['Отопление и ТС','🔥',h.sys.heat],['Водопровод и канализация','💧',h.sys.water]];
+ $('mh-sys').innerHTML=items.map(function(it){return '<div class="syscard"><div class="sys-t">'+it[1]+' '+esc(it[0])+'</div><div>'+esc(it[2])+'</div></div>'}).join('');
+}
+function mhToggle(p){if(!mhChair)return;var h=findHouse(mhCur),a=mhDefects(h),i=a.indexOf(p);if(i>=0)a.splice(i,1);else a.push(p);mhPlan()}
+function mhClearDef(){mhState[mhCur]=[];mhPlan()}
+function mhPlan(){
+ var h=findHouse(mhCur),ppm=8,W=h.facade*ppm+20,H=150,defs=mhDefects(h),secW=h.facade/h.pods*ppm;
+ var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:900px;display:block">';
+ for(var p=0;p<h.pods;p++){
+  var x=10+p*secW,bad=defs.indexOf(p)>=0;
+  s+='<rect x="'+x.toFixed(1)+'" y="20" width="'+(secW-4).toFixed(1)+'" height="70" rx="4" fill="'+(bad?'#ffe1e0':'#eef4fb')+'" stroke="#5b7ea6" stroke-width="1.5" onclick="mhToggle('+p+')" style="cursor:'+(mhChair?'pointer':'default')+'"/>';
+  s+='<text x="'+(x+secW/2).toFixed(1)+'" y="48" text-anchor="middle" font-size="15" font-weight="600" fill="#2b4a68">П'+(p+1)+'</text>';
+  s+='<text x="'+(x+secW/2).toFixed(1)+'" y="66" text-anchor="middle" font-size="11" fill="'+(bad?'#c0392b':'#5b7ea6')+'">'+(bad?'⚠ дефект':'подъезд')+'</text>';
+ }
+ ['ВРУ','Щитовая','Колодец К1'].forEach(function(t,i,arr){
+  var bw=(W-20)/arr.length;
+  s+='<rect x="'+(10+i*bw+2).toFixed(1)+'" y="102" width="'+(bw-4).toFixed(1)+'" height="26" rx="4" fill="#e8f5ee" stroke="#4f9d76"/>';
+  s+='<text x="'+(10+i*bw+bw/2).toFixed(1)+'" y="119" text-anchor="middle" font-size="11" fill="#2e6e50">'+esc(t)+'</text>';
+ });
+ s+='</svg>';
+ $('mh-plan').innerHTML=s;
+ $('mh-note').textContent='Габарит фасада: '+h.facade+' м · '+h.pods+' подъездных секций · клик по секции отмечает дефект (в роли председателя).';
+}
+function mhWorks(){
+ var h=findHouse(mhCur);
+ $('mh-works').innerHTML=h.works.length?h.works.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td></tr>'}).join(''):'<tr><td colspan="4" style="text-align:center;color:#67707a">Записей нет</td></tr>';
+}
+function mhWorksPdf(){
+ var h=findHouse(mhCur);
+ var w=window.open('','_blank');if(!w)return;
+ w.document.write('<html><head><meta charset="utf-8"><title>История работ — '+esc(h.addr)+'</title></head><body><h2>История работ — '+esc(h.addr)+'</h2><p>'+esc(h.dist)+'</p></body></html>');
+ w.document.close();w.focus();w.print();
+}
+
+/* ---------- IndexedDB (общая база nsu-os для документов и фото) ---------- */
+function idbOpen(){
+ return new Promise(function(res,rej){
+  var r=indexedDB.open('nsu-os',2);
+  r.onupgradeneeded=function(e){
+   var db=e.target.result;
+   if(!db.objectStoreNames.contains('docs'))db.createObjectStore('docs',{keyPath:'id',autoIncrement:true}).createIndex('house','house');
+   if(!db.objectStoreNames.contains('photos'))db.createObjectStore('photos',{keyPath:'id',autoIncrement:true}).createIndex('house','house');
+  };
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};
+ });
+}
+function idbStore(store,mode,fn){
+ return idbOpen().then(function(db){
+  return new Promise(function(res,rej){
+   var tx=db.transaction(store,mode);
+   var q=fn(tx.objectStore(store));
+   q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)};
+  });
+ });
+}
+
+/* ---------- НСУ и ОСИ ---------- */
+var nsuCur=HOUSES[0].id,nsuView=[];
+function nsuHouse(id){nsuCur=id;nsuChips();nsuQuota();nsuList();nsuCardFill()}
+function nsuChips(){chips('nsu-chips',nsuCur,nsuHouse)}
+function nsuFmt(b){return b>1048576?(b/1048576).toFixed(1)+' МБ':Math.max(1,Math.round(b/1024))+' КБ'}
+function nsuQuota(){
+ idbStore('docs','readonly',function(s){return s.getAll()}).then(function(all){
+  var n=0,b=0;all.forEach(function(r){if(r.house===nsuCur){n++;b+=r.size||0}});
+  $('nsu-quota').textContent='💾 Документов по дому: '+n+'. Объём: '+nsuFmt(b)+'. Хранилище браузера IndexedDB.';
+ }).catch(function(){$('nsu-quota').textContent='Архив недоступен.'});
+}
+function nsuUpload(){
+ var f=$('nsu-file');if(!f.files.length)return;
+ var cat=$('nsu-cat').value,files=[].slice.call(f.files),done=0;
+ files.forEach(function(file){
+  var r=new FileReader();
+  r.onload=function(){
+   idbStore('docs','readwrite',function(s){return s.put({house:nsuCur,cat:cat,name:file.name,type:file.type||'application/octet-stream',size:file.size,data:r.result,ts:Date.now()})}).then(function(){
+    done++;if(done===files.length){f.value='';nsuQuota();nsuList();}
+   });
+  };
+  r.readAsArrayBuffer(file);
+ });
+}
+function nsuList(){
+ idbStore('docs','readonly',function(s){return s.getAll()}).then(function(all){
+  var ft=$('nsu-filter').value;
+  var list=all.filter(function(r){return r.house===nsuCur&&(ft==='Все типы'||r.cat===ft)}).sort(function(a,b){return b.ts-a.ts});
+  nsuView=list;
+  $('nsu-list').innerHTML=list.map(function(r,i){
+   return '<div class="docrow"><span class="nm">'+esc(r.name)+'</span><span>'+esc(r.cat)+'</span><span>'+nsuFmt(r.size||0)+'</span><button class="btn btn-sm" onclick="vwOpen('+i+')">Открыть</button><button class="btn btn-sm btn-danger" onclick="nsuDel('+r.id+')">Удалить</button></div>';
+  }).join('')||'<div class="note">Документов нет — загрузите первый файл выше.</div>';
+ });
+}
+function nsuDel(id){idbStore('docs','readwrite',function(s){return s.delete(id)}).then(function(){nsuQuota();nsuList()})}
+var vwIdx=0,vwUrls=[];
+function vwRender(){
+ var r=nsuView[vwIdx];if(!r)return;
+ vwUrls.forEach(function(u){URL.revokeObjectURL(u)});vwUrls=[];
+ var url=URL.createObjectURL(new Blob([r.data],{type:r.type}));vwUrls.push(url);
+ $('vtitle').textContent=(vwIdx+1)+' из '+nsuView.length+' — '+r.name;
+ var b=$('vbody');b.innerHTML='';
+ if(r.type.indexOf('image/')===0){var im=new Image();im.src=url;b.appendChild(im);}
+ else if(r.type==='application/pdf'||/\.pdf$/i.test(r.name)){var fr=document.createElement('iframe');fr.src=url;b.appendChild(fr);}
+ else{b.innerHTML='<div class="note" style="padding:16px"><a href="'+url+'" download="'+esc(r.name)+'">Скачать файл</a></div>';}
+ $('viewer').style.display='block';
+}
+function vwOpen(i){vwIdx=i;vwRender()}
+function vwNav(d){if(!nsuView.length)return;vwIdx=(vwIdx+d+nsuView.length)%nsuView.length;vwRender()}
+function vwClose(){vwUrls.forEach(function(u){URL.revokeObjectURL(u)});vwUrls=[];$('viewer').style.display='none'}
+function nsuCardData(){
+ var h=findHouse(nsuCur);
+ try{var saved=JSON.parse(localStorage.getItem('card_'+nsuCur));if(saved)return saved}catch(e){}
+ return {addr:h.addr,dist:h.dist,year:h.year,mat:h.mat,floors:h.floors,pods:h.pods,flats:flatsTxt(h),gab:h.facade+' × 13 (фасад × глубина)'};
+}
+function nsuCardFill(){
+ var d=nsuCardData();
+ $('card-addr').value=d.addr;$('card-dist').value=d.dist;$('card-year').value=d.year;$('card-mat').value=d.mat;
+ $('card-floors').value=d.floors;$('card-pods').value=d.pods;$('card-flats').value=d.flats;$('card-gab').value=d.gab;
+ $('card-status').textContent='';
+}
+function nsuCardSave(){
+ localStorage.setItem('card_'+nsuCur,JSON.stringify({addr:$('card-addr').value,dist:$('card-dist').value,year:$('card-year').value,mat:$('card-mat').value,floors:$('card-floors').value,pods:$('card-pods').value,flats:$('card-flats').value,gab:$('card-gab').value}));
+ $('card-status').textContent='Сохранено для выбранного дома.';
+}
+function nsuCardReset(){localStorage.removeItem('card_'+nsuCur);nsuCardFill()}
+function nsuCardPdf(){
+ var w=window.open('','_blank');if(!w)return;
+ w.document.write('<html><head><meta charset="utf-8"><title>Карточка дома</title></head><body><h2>'+esc($('card-addr').value)+'</h2><p>Этажей: '+esc($('card-floors').value)+', Подъездов: '+esc($('card-pods').value)+', Квартир: '+esc($('card-flats').value)+'</p></body></html>');
+ w.document.close();w.focus();w.print();
+}
+
+/* ---------- 3D-модель (все 30 домов и офис) ---------- */
+var M3D={inited:false,cur:HOUSES[0].id,grp:null,lamps:[],eq:null,nets:[],mode:'norm',ov:null,floorSel:null,body:null,mat:null,matX:null,amb:null,sun:null,ctl:null};
+function m3dChips(){chips('m3d-chips',M3D.cur,m3dBuild)}
+function m3dInfo(){var h=findHouse(M3D.cur);$('m3d-info').textContent=h.addr+' · '+h.mat+' · '+h.floors+' этажей · '+h.pods+' подъезда · '+h.year+' г. · '+flatsTxt(h)+' квартир'}
+function m3dInit(){
+ if(M3D.inited)return;M3D.inited=true;
+ var box=$('m3d-view');
+ if(typeof THREE==='undefined'){box.innerHTML='<div class="err">Библиотека 3D не загрузилась — проверьте подключение к интернету.</div>';return}
+ M3D.renderer=new THREE.WebGLRenderer({antialias:true});
+ M3D.renderer.setSize(box.clientWidth,box.clientHeight);
+ M3D.renderer.setPixelRatio(window.devicePixelRatio||1);
+ box.appendChild(M3D.renderer.domElement);
+ M3D.scene=new THREE.Scene();M3D.scene.background=new THREE.Color(0xdfeaf5);
+ M3D.camera=new THREE.PerspectiveCamera(45,box.clientWidth/Math.max(1,box.clientHeight),0.1,600);
+ M3D.camera.position.set(58,38,58);
+ M3D.amb=new THREE.HemisphereLight(0xffffff,0x8899aa,0.9);M3D.scene.add(M3D.amb);
+ M3D.sun=new THREE.DirectionalLight(0xfff2dd,0.7);M3D.sun.position.set(30,60,20);M3D.scene.add(M3D.sun);
+ if(typeof THREE.OrbitControls==='function'){M3D.ctl=new THREE.OrbitControls(M3D.camera,M3D.renderer.domElement);M3D.ctl.enableDamping=true}
+ var ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshLambertMaterial({color:0x9db88a}));
+ ground.rotation.x=-Math.PI/2;M3D.scene.add(ground);
+ window.addEventListener('resize',m3dResize);
+ m3dBuild(M3D.cur);
+ M3D.renderer.setAnimationLoop(function(){if(M3D.ctl)M3D.ctl.update();M3D.renderer.render(M3D.scene,M3D.camera)});
+}
+function m3dResize(){
+ if(!M3D.inited||!M3D.renderer)return;
+ var box=$('m3d-view');if(!box)return;
+ M3D.renderer.setSize(box.clientWidth,box.clientHeight);
+ M3D.camera.aspect=box.clientWidth/Math.max(1,box.clientHeight);
+ M3D.camera.updateProjectionMatrix();
+}
+function m3dBuild(id){
+ M3D.cur=id;var h=findHouse(id);
+ m3dChips();m3dInfo();m3dFloors();presRender();
+ if(!M3D.inited)return;
+ if(M3D.grp)M3D.scene.remove(M3D.grp);
+ M3D.lamps=[];M3D.nets=[];M3D.ov=null;M3D.floorSel=null;
+ var g=new THREE.Group(),w=h.facade,d=13,fh=3,hh=h.floors*fh;
+ var mat=new THREE.MeshLambertMaterial({color:h.matColor});
+ var matX=mat.clone();matX.transparent=true;matX.opacity=0.28;
+ M3D.mat=mat;M3D.matX=matX;
+ var body=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),mat);body.position.y=hh/2;g.add(body);M3D.body=body;
+ var plinth=new THREE.Mesh(new THREE.BoxGeometry(w+0.7,1.4,d+0.7),new THREE.MeshLambertMaterial({color:0x6d7378}));plinth.position.y=0.7;g.add(plinth);
+ var roof=new THREE.Mesh(new THREE.BoxGeometry(w+0.8,0.5,d+0.8),new THREE.MeshLambertMaterial({color:0x4d565e}));roof.position.y=hh+0.25;g.add(roof);
+ var podW=w/h.pods;
+ for(var p=0;p<h.pods;p++){
+  var cx=-w/2+podW*(p+0.5);
+  for(var f=0;f<h.floors;f++){
+   for(var k=-1;k<=1;k++){
+    var win=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.4,0.15),new THREE.MeshLambertMaterial({color:0xbfd8ea}));
+    win.position.set(cx+k*2.2,f*fh+1.8,d/2+0.05);g.add(win);
+    var win2=win.clone();win2.position.z=-d/2-0.05;g.add(win2);
+   }
+  }
+  var ent=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.6,1.6),new THREE.MeshLambertMaterial({color:0x37414b}));ent.position.set(cx,1.3,d/2+0.8);g.add(ent);
+  var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.25,10,10),new THREE.MeshLambertMaterial({color:0xffe9a8}));lamp.position.set(cx,3.1,d/2+0.9);lamp.userData.lamp='ent';g.add(lamp);M3D.lamps.push(lamp);
+ }
+ function mkPipe(color,ys,netName){
+  var m=new THREE.MeshLambertMaterial({color:color}),grp2=new THREE.Group();grp2.userData.net=netName;
+  ys.forEach(function(y){var t=new THREE.Mesh(new THREE.BoxGeometry(w-2,0.18,0.18),m);t.position.set(0,y,-d/2+1.2);grp2.add(t)});
+  for(var q=0;q<h.pods;q++){var r=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,hh-0.5,8),m);r.position.set(-w/2+podW*(q+0.5),(hh-0.5)/2,-d/2+1.2);grp2.add(r)}
+  g.add(grp2);M3D.nets.push(grp2);
+ }
+ mkPipe(0xf2c200,[0.5],'elec');mkPipe(0xd96a1f,[0.85,1.05],'heat');mkPipe(0x2f7fd0,[1.4],'water');mkPipe(0x8a8f94,[0.3],'sewer');
+ var eq=new THREE.Group();
+ var vru=new THREE.Mesh(new THREE.BoxGeometry(2.2,2,1.2),new THREE.MeshLambertMaterial({color:0x9aa3ab}));vru.position.set(-w/4,1,0);eq.add(vru);
+ [0,w/4].forEach(function(xa){var b=new THREE.Mesh(new THREE.BoxGeometry(2.6,2,1.6),new THREE.MeshLambertMaterial({color:0xd97a2f}));b.position.set(xa,1,0);eq.add(b)});
+ eq.visible=false;g.add(eq);M3D.eq=eq;
+ M3D.grp=g;M3D.scene.add(g);m3dApply();m3dUpd();
+ $('m3d-note').textContent='Легенда сетей: жёлтые — электроснабжение, оранжевые — отопление, синие — водопровод, серые — канализация. ВРУ и АИТП в подвале.';
+}
+function m3dFloors(){
+ var h=findHouse(M3D.cur),c=$('m3d-floors');c.innerHTML='';
+ for(var f=1;f<=h.floors;f++){(function(ff){var b=document.createElement('button');b.className='chip'+(M3D.floorSel===ff?' chip-on':'');b.textContent='Этаж '+ff;b.onclick=function(){m3dFloor(ff)};c.appendChild(b)})(f)}
+}
+function m3dFloor(f){
+ if(!M3D.inited||!M3D.grp)return;
+ var h=findHouse(M3D.cur),fh=3;
+ if(M3D.ov){M3D.grp.remove(M3D.ov);M3D.ov=null;if(M3D.floorSel===f){M3D.floorSel=null;m3dFloors();return}}
+ M3D.floorSel=f;
+ M3D.ov=new THREE.Mesh(new THREE.BoxGeometry(h.facade-0.4,fh-0.4,12.6),new THREE.MeshBasicMaterial({color:0xffd54a,transparent:true,opacity:0.35}));
+ M3D.ov.position.y=(f-0.5)*fh;M3D.grp.add(M3D.ov);m3dFloors();
+}
+function m3dLight(btn,mode){
+ M3D.mode=mode;
+ btn.parentElement.querySelectorAll('button').forEach(function(b){b.className='btn btn-sm '+(b.getAttribute('data-l')===mode?'btn-green':'btn-outline')});
+ m3dApply();
+}
+function m3dApply(){
+ if(!M3D.inited)return;
+ var m=M3D.mode;
+ M3D.amb.intensity={norm:0.9,duty:0.45,emer:0.35,night:0.25}[m];
+ M3D.sun.intensity=(m==='norm')?0.7:(m==='night'?0.05:0.2);
+ M3D.lamps.forEach(function(L){var c=(m==='emer')?0xff3020:0xffe9a8;L.material.color.setHex(c)});
+}
+function m3dUpd(){
+ if(!M3D.inited||!M3D.body)return;
+ M3D.body.material=$('m3d-xray').checked?M3D.matX:M3D.mat;
+ var vis={elec:$('m3d-net-elec').checked,heat:$('m3d-net-heat').checked,water:$('m3d-net-water').checked,sewer:$('m3d-net-sewer').checked};
+ M3D.nets.forEach(function(gr){gr.visible=vis[gr.userData.net]!==false});
+ if(M3D.eq)M3D.eq.visible=$('m3d-base').checked;
+}
+
+/* ---------- Онлайн-датчики давления ---------- */
+var PRES={vals:{},timer:null};
+function presRender(){
+ var h=findHouse(M3D.cur);$('pres-addr').textContent=h.addr;
+ $('pres-time').textContent=new Date().toLocaleTimeString('ru-RU');
+ var v=PRES.vals[h.id]||{hvs:2.8,gvs:2.4,heat:3.5};
+ $('pres-grid').innerHTML=[['Холодная вода (ХВС)',v.hvs,'#2f7fd0','2,0–4,5'],['Горячая вода (ГВС)',v.gvs,'#c0392b','2,0–4,0'],['Отопление',v.heat,'#d97a2f','3,0–4,2']].map(function(m){
+  return '<div class="pres-card"><div class="pres-mname">'+m[0]+'</div><div style="font-size:26px;font-weight:700;color:'+m[2]+'">'+m[1].toFixed(2).replace('.',',')+' кгс/см²</div><div class="pres-badge pres-ok">норма</div><div class="pres-range">Норма: '+m[3]+' кгс/см²</div></div>';
+ }).join('');
+}
+function presInit(){
+ HOUSES.forEach(function(h){PRES.vals[h.id]={hvs:2.6+Math.random()*0.6,gvs:2.2+Math.random()*0.5,heat:3.3+Math.random()*0.6}});
+ presRender();
+ if(PRES.timer)clearInterval(PRES.timer);
+ PRES.timer=setInterval(function(){
+  HOUSES.forEach(function(h){var v=PRES.vals[h.id];v.hvs=Math.max(2.1,Math.min(4.2,v.hvs+(Math.random()-0.5)*0.08));v.gvs=Math.max(2.1,Math.min(3.8,v.gvs+(Math.random()-0.5)*0.08));v.heat=Math.max(3.0,Math.min(4.1,v.heat+(Math.random()-0.5)*0.08))});
+  presRender();
+ },2000);
+}
+
+/* ---------- Фотографии домов (синхронизация с мобильным приложением) ---------- */
+function phInit(){
+ $('ph-blocks').innerHTML=HOUSES.map(function(h){
+  return '<div class="ph-addr"><div class="ph-addr-head"><div class="ph-addr-ic">🏠</div><div class="ph-addr-ttl"><b>'+esc(h.addr)+'</b><span class="note" style="margin:0">'+esc(h.dist)+'</span></div><span class="sevbadge ph-cnt" id="ph-count-'+h.id+'">0 фото</span></div><div class="photogrid" id="ph-grid-'+h.id+'"></div><div class="note" id="ph-empty-'+h.id+'">Фотографий пока нет — сделайте снимок в мобильном приложении.</div></div>';
+ }).join('');
+}
+function phLoadAll(){
+ idbStore('photos','readonly',function(s){return s.getAll()}).then(function(all){
+  HOUSES.forEach(function(h){
+   var list=(all||[]).filter(function(r){return r.house===h.id}).sort(function(a,b){return b.ts-a.ts});
+   $('ph-count-'+h.id).textContent=list.length+' фото';
+   $('ph-empty-'+h.id).style.display=list.length?'none':'block';
+   $('ph-grid-'+h.id).innerHTML=list.map(function(r){
+    return '<div class="photocard"><div class="ph-wrap"><img src="'+(r.thumb||r.data)+'" alt=""></div><div class="ph-body"><div class="ph-nm">'+esc(r.name)+'</div><div class="note" style="margin:2px 0">'+new Date(r.ts).toLocaleString('ru-RU')+' · '+(r.zone==='basement'?'Подвал':'Улица')+'</div>'+(r.note?'<div style="font-size:12px;margin:3px 0">'+esc(r.note)+'</div>':'')+'<button class="btn btn-sm btn-danger" onclick="phDel('+r.id+')">Удалить</button></div></div>';
+   }).join('');
+  });
+ });
+}
+function phDel(id){idbStore('photos','readwrite',function(s){return s.delete(id)}).then(phLoadAll)}
+
+/* ---------- Смета и расчёт тарифа ---------- */
+function tarInit(){
+ $('tar-house').innerHTML=HOUSES.map(function(h){return '<option value="'+h.id+'">'+esc(h.addr)+'</option>'}).join('');
+ tarCalc();
+}
+function tarCalc(){
+ var h=findHouse($('tar-house').value);
+ var area=parseFloat($('tar-area').value)||0;
+ var rate=parseFloat($('tar-rate').value)||h.rate;
+ var cap=parseFloat($('tar-cap').value)||0;
+ var monthly=area*(rate+cap);
+ $('tar-result').innerHTML='<b>'+esc(h.addr)+'</b>: при площади '+area.toLocaleString('ru-RU')+' м² и итоговом тарифе <b>'+(rate+cap)+' тг/м²</b> ежемесячные начисления составляют <b>'+Math.round(monthly).toLocaleString('ru-RU')+' тг/мес</b> ('+Math.round(monthly*12).toLocaleString('ru-RU')+' тг/год).';
+}
+function smAdd(){
+ var tr=document.createElement('tr');
+ tr.innerHTML='<td><input type="text" placeholder="Наименование работ или материалов" style="width:100%"></td><td><input type="number" class="sm-q" value="1" min="0" oninput="smSum()" style="width:70px"></td><td><input type="number" class="sm-p" value="0" min="0" oninput="smSum()" style="width:100px"></td><td class="sm-s">0</td><td><button class="btn btn-sm btn-danger" onclick="this.closest(\'tr\').remove();smSum()">✕</button></td>';
+ $('sm-body').appendChild(tr);smSum();
+}
+function smSum(){
+ var total=0;
+ document.querySelectorAll('#sm-body tr').forEach(function(tr){
+  var s=(parseFloat(tr.querySelector('.sm-q').value)||0)*(parseFloat(tr.querySelector('.sm-p').value)||0);
+  tr.querySelector('.sm-s').textContent=s.toLocaleString('ru-RU');total+=s;
+ });
+ $('sm-total').textContent='Итого: '+total.toLocaleString('ru-RU')+' тг';
+}
+function clearSmeta(){$('sm-body').innerHTML='';smSum()}
+
+/* ---------- Мобильное приложение QR-модальное окно ---------- */
+function openMobModal(){
+ $('mob-modal').classList.add('open');
+ $('mob-url').value=localStorage.getItem('sg_mobile_app_url')||(location.href.split('?')[0]+'?mode=mobile');
+ updateMobQR();
+}
+function closeMobModal(){$('mob-modal').classList.remove('open')}
+function updateMobQR(){
+ var url=$('mob-url').value.trim();
+ localStorage.setItem('sg_mobile_app_url',url);
+ $('mob-open-link').href=url||'svetly_gorod_photo_app.html';
+ var box=$('mob-qr');box.innerHTML='';
+ if(typeof QRCode!=='undefined'&&url)new QRCode(box,{text:url,width:180,height:180,colorDark:'#1d4d3b',colorLight:'#ffffff'});
+}
+function copyMobUrl(){if(navigator.clipboard)navigator.clipboard.writeText($('mob-url').value);alert('Ссылка скопирована!')}
+
+/* ---------- BARJOK онлайн (все данные по г. Павлодар) ---------- */
+var BJ={entries:[],ts:0,ok:false,trying:false,timer:null};
+function bjMaybeRefresh(){
+ if(!BJ.ok && !BJ.trying) bjRefresh();
+ if(!BJ.timer) BJ.timer=setInterval(function(){if($('sec-barjok')&&$('sec-barjok').style.display==='block')bjRefresh();},300000);
+}
+
+function bjDetectService(txt){
+ var t=(txt||'').toLowerCase();
+ if(/горяч|гвс/.test(t)) return {name:'Горячая вода',color:'#e05a2b'};
+ if(/холод|хвс|водоснаб|вод[аы]|водоканал/.test(t)) return {name:'Холодная вода',color:'#2563eb'};
+ if(/электр|свет|кв|тп|лп|прэк/.test(t)) return {name:'Электричество',color:'#d97706'};
+ if(/отоплен|тепло|тэц|птс/.test(t)) return {name:'Отопление',color:'#dc2626'};
+ return {name:'Коммунальные сети',color:'#475569'};
+}
+
+function bjParseHtml(html){
+ var doc=new DOMParser().parseFromString(html,'text/html');
+ var list=[];
+ var seen={};
+ function addItem(svcName,color,street,houses,start){
+  street=(street||'').replace(/\s+/g,' ').trim();
+  houses=(houses||'—').replace(/\s+/g,' ').trim();
+  start=(start||'—').replace(/\s+/g,' ').trim();
+  if(!street || street.length<4) return;
+  var key=(svcName+'|'+street+'|'+houses).toLowerCase();
+  if(seen[key]) return;
+  seen[key]=1;
+  list.push({service:svcName,color:color,street:street,houses:houses,start:start});
+ }
+
+ // 1. Разбор табличных строк
+ doc.querySelectorAll('table tr').forEach(function(tr){
+  var tds=tr.querySelectorAll('td');
+  if(tds.length>=2){
+   var rowTxt=(tr.textContent||'').replace(/\s+/g,' ').trim();
+   if(rowTxt.length>8 && !/^(услуга|адрес|улица|№)\b/i.test(rowTxt)){
+    var svc=bjDetectService(rowTxt);
+    var col0=(tds[0].textContent||'').trim();
+    var col1=(tds[1].textContent||'').trim();
+    var col2=tds[2]?(tds[2].textContent||'').trim():'—';
+    var col3=tds[3]?(tds[3].textContent||'').trim():'—';
+    var svcName=(col0 && /(вод|гвс|хвс|электр|свет|отоплен|тепло)/i.test(col0))?col0:svc.name;
+    var street=(svcName===col0)?col1:rowTxt;
+    addItem(svcName,svc.color,street,col2,col3);
+   }
+  }
+ });
+
+ // 2. Запасной разбор карточек / списков (если на сайте не таблица)
+ if(!list.length){
+  doc.querySelectorAll('.card,.item,.outage,.row,li,p,div').forEach(function(el){
+   if(el.children && el.children.length>4) return;
+   var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+   if(txt.length>15 && txt.length<280 && /(ул\.|пр\.|бул\.|мкр\.|пер\.|наб\.|дом\s|№\s*\d)/i.test(txt)){
+    var svc=bjDetectService(txt);
+    addItem(svc.name,svc.color,txt,'см. описание','актуально');
+   }
+  });
+ }
+ return list.slice(0,200);
+}
+
+function bjRender(){
+ var counts={};
+ BJ.entries.forEach(function(e){counts[e.service]=(counts[e.service]||0)+1;});
+ var cntBox=$('bj-counters');
+ if(cntBox){
+  var keys=Object.keys(counts);
+  if(keys.length){
+   cntBox.innerHTML='<span class="bj-num">Всего записей по городу: <b>'+BJ.entries.length+'</b></span>'+
+    keys.map(function(k){return '<span class="bj-num">'+esc(k)+': <b>'+counts[k]+'</b></span>';}).join('');
+  } else {
+   cntBox.innerHTML='<span class="bj-num">Всего записей по городу: <b>0</b></span>';
+  }
+ }
+
+ var cityBody=$('bj-city-body');
+ if(cityBody){
+  if(BJ.entries.length){
+   cityBody.innerHTML=BJ.entries.map(function(e){
+    return '<tr><td><span class="bj-badge" style="background:'+e.color+'">'+esc(e.service)+'</span></td>'+
+     '<td>'+esc(e.street)+'</td><td>'+esc(e.houses)+'</td><td>'+esc(e.start)+'</td></tr>';
+   }).join('');
+  } else {
+   cityBody.innerHTML='<tr><td colspan="4" style="text-align:center;color:#5b7ea6">На момент загрузки таблица отключений пуста либо структура страницы BARJOK требует прямого просмотра на barjok.kz/pavlodar.</td></tr>';
+  }
+ }
+
+ var oursBody=$('bj-ours-body');
+ if(oursBody){
+  oursBody.innerHTML=HOUSES.map(function(h){
+   var streetKey=h.addr.replace(/^ул\.\s*/i,'').split(',')[0].trim().toLowerCase();
+   var numKey=(h.addr.split(',')[1]||'').trim().toLowerCase();
+   var hit=BJ.entries.find(function(e){
+    var hay=(e.street+' '+e.houses).toLowerCase();
+    return streetKey && hay.indexOf(streetKey)>=0 && (!numKey || hay.indexOf(numKey)>=0);
+   });
+   if(hit){
+    return '<tr><td>'+esc(h.addr)+'</td><td><span class="bj-badge" style="background:'+hit.color+'">'+esc(hit.service)+'</span></td><td>'+esc(hit.street)+'</td></tr>';
+   }
+   return '<tr><td>'+esc(h.addr)+'</td><td><span class="bj-badge" style="background:#16a34a">Всё в порядке</span></td><td>Отключений не зафиксировано</td></tr>';
+  }).join('');
+ }
+}
+
+function bjRefresh(){
+ if(BJ.trying) return;
+ BJ.trying=true;
+ var st=$('bj-status');
+ if(st){st.className='bj-status bj-warn';st.textContent='Загружаю все отключения по г. Павлодар с barjok.kz…';}
+ var target='https://barjok.kz/pavlodar/';
+ var proxies=[
+  'https://api.allorigins.win/raw?url='+encodeURIComponent(target),
+  'https://corsproxy.io/?'+encodeURIComponent(target)
+ ];
+ function tryProxy(idx){
+  if(idx>=proxies.length){
+   BJ.trying=false;
+   if(st){st.className='bj-status bj-err';st.textContent='Браузер не смог получить прямой ответ от barjok.kz (CORS/сеть). Откройте barjok.kz/pavlodar по ссылке выше.';}
+   bjRender();
+   return;
+  }
+  fetch(proxies[idx]).then(function(r){
+   if(!r.ok) throw new Error('HTTP '+r.status);
+   return r.text();
+  }).then(function(html){
+   BJ.trying=false;
+   BJ.ok=true;
+   BJ.ts=Date.now();
+   BJ.entries=bjParseHtml(html);
+   if(st){st.className='bj-status bj-ok';st.textContent='Онлайн · BARJOK, Павлодар · загружено записей: '+BJ.entries.length+' · обновлено '+new Date().toLocaleTimeString('ru-RU');}
+   bjRender();
+  }).catch(function(){
+   tryProxy(idx+1);
+  });
+ }
+ tryProxy(0);
+}
+
+window.addEventListener('DOMContentLoaded',function(){
+ homeTable();mhChips();mhHouse(HOUSES[0].id);nsuChips();nsuHouse(HOUSES[0].id);
+ m3dChips();m3dInfo();presInit();phInit();phLoadAll();tarInit();showSec('main');
+});
+</script>
+</body>
+</html>
